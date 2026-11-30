@@ -1,0 +1,32 @@
+# Dépendances Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables d'environnement et secrets
+.env
+.env.local
+.env.*.local
+
+# Logs et fichiers temporaires
+logs/
+*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Couverture de tests et cache
+coverage/
+.nyc_output/
+.cache/
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
