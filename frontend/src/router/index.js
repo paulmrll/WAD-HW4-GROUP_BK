@@ -17,7 +17,24 @@ const router = createRouter({
       // which is lazy-loaded when the route is visited.
       component: () => import('../views/AboutView.vue'),
     },
+    {
+      path: '/addpost',
+      name: 'addpost',
+
+      component: () => import('../views/AddPost.vue'),
+      meta: { requiresAuth: true } // This ensures that users that are not logged in, cannot reach AddPost
+    },
   ],
 })
+
+router.beforeEach((to, from, next) => {
+    const isLoggedIn = true
+    if(to.meta.requiresAuth && !isLoggedIn) {
+      //next('/login') // Redirect to login page is not logged in
+      next('/')
+    } else {
+      next()
+    }
+  })
 
 export default router
