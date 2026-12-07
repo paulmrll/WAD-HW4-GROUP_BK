@@ -1,0 +1,81 @@
+const express = require('express');
+const pool = require('./database');
+const cors = require('cors');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
+
+const port = process.env.PORT || 3000;
+const app = express();
+const SECRET_KEY = 'ta_cle_secrete_super_securisee'; // À mettre idéalement dans .env
+
+app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
+app.use(express.json());
+app.use(cookieParser());
+
+// Génération du token JWT
+const generateJWT = (id) => {
+  return jwt.sign({ id }, SECRET_KEY, { expiresIn: '1h' });
+};
+
+// Middleware d'authentification
+const authenticateToken = (req, res, next) => {
+  const token = req.cookies.jwt || req.headers['authorization']?.split(' ')[1];
+  if (!token) return res.status(401).json({ error: 'Accès refusé : non authentifié' });
+
+  jwt.verify(token, SECRET_KEY, (err, decoded) => {
+    if (err) return res.status(403).json({ error: 'Token invalide ou expiré' });
+    req.userId = decoded.id;
+    next();
+  });
+};
+
+app.post('/auth/signup', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const userCheck = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    if (userCheck.rows.length > 0) {
+      return res.status(400).json({ error: 'This user already exists' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const bcryptPassword = await bcrypt.hash(password, salt);
+
+    const newUser = await pool.query(
+      'INSERT INTO users (email, password) VALUES ($1, $2) RETURNING id, email',
+      [email, bcryptPassword]
+    );
+
+    const token = generateJWT(newUser.rows[0].id);
+    console.log("og");
+    res
+      .status(201)
+      .cookie('jwt', token, { httpOnly: true, maxAge: 3600000 })
+      .json({ user_id: newUser.rows[0].id, token });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/auth/login', async(req, res) =>{
+  const email = req.body.email;
+  const password = req.body.password;
+  const user = await pool.query("SELECT * FROM users where email = $1", [email]);
+  if (user.rows.lenght <= 0){
+    return res.statut(400).json({error : 'This user doesn t exists'});
+  }
+
+  const validPassword = await bcrypt.compare(password, user.rows[0].password);
+    if (!validPassword) {
+      return res.status(401).json({ error: 'Mot de passe incorrect' });
+    }
+  const token = generateJWT(user.rows[0].id);
+    res
+      .status(200)
+      .cookie('jwt', token, { httpOnly: true, maxAge: 3600000 })
+      .json({ user_id: user.rows[0].id, token });
+});
+
+app.listen(port, () => {
+  console.log(`Serveur démarré sur le port ${port}`);
+});
