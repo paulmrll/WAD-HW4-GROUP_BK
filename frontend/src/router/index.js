@@ -6,7 +6,12 @@ import LoginView from '../views/LoginVue.vue';
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: HomeView },
+    {
+      path: '/',
+      name: 'home',
+      component: HomeView,
+      meta: { requiresAuth: true },
+    },
     { path: '/signup', name: 'signup', component: SignUpView },
     { path : '/login', name :"login", component : LoginView},
     {
@@ -27,14 +32,22 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach((to, from, next) => {
-    const isLoggedIn = true
-    if(to.meta.requiresAuth && !isLoggedIn) {
-      //next('/login') // Redirect to login page is not logged in
-      next('/')
-    } else {
-      next()
-    }
-  })
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return true;
+
+  const response = await fetch('http://localhost:3000/auth/session', {
+    credentials: 'include',
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    return { name: 'login' };
+  }
+
+  if (!response.ok) {
+    throw new Error('Could not check the login session.');
+  }
+
+  return true;
+});
 
 export default router
