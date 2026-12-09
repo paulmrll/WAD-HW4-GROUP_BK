@@ -61,8 +61,8 @@ app.post('/auth/login', async(req, res) =>{
   const email = req.body.email;
   const password = req.body.password;
   const user = await pool.query("SELECT * FROM users where email = $1", [email]);
-  if (user.rows.lenght <= 0){
-    return res.statut(400).json({error : 'This user doesn t exists'});
+  if (user.rows.length === 0) {
+    return res.status(401).json({ error: 'Invalid email or password.' });
   }
 
   const validPassword = await bcrypt.compare(password, user.rows[0].password);
@@ -74,6 +74,37 @@ app.post('/auth/login', async(req, res) =>{
       .status(200)
       .cookie('jwt', token, { httpOnly: true, maxAge: 3600000 })
       .json({ user_id: user.rows[0].id, token });
+});
+
+app.get('/auth/session', authenticateToken, (req, res) => {
+  res.sendStatus(204);
+});
+
+app.post('/auth/logout', (req, res) => {
+  res.clearCookie('jwt', { path: '/' });
+  res.sendStatus(204);
+});
+
+app.get('/posts', authenticateToken, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, body, date FROM posts ORDER BY date DESC, id DESC'
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Could not load posts:', error);
+    res.status(500).json({ error: 'Could not load posts.' });
+  }
+});
+
+app.delete('/posts', authenticateToken, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM posts');
+    res.sendStatus(204);
+  } catch (error) {
+    console.error('Could not delete posts:', error);
+    res.status(500).json({ error: 'Could not delete posts.' });
+  }
 });
 
 app.listen(port, () => {
