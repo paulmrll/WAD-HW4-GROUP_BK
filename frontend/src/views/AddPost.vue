@@ -19,7 +19,7 @@ const addPost = async () => {
         return
     }
 
-    const response = await fetch('http://localhost:3000/posts', {
+    const response   = await fetch('http://localhost:3000/posts', {
         method: 'POST',
         credentials: 'include',
         headers: {

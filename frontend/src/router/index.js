@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '../views/HomeView.vue';
 import SignUpView from '../views/SignUpView.vue';
 import LoginView from '../views/LoginVue.vue';
+import PostView from '../views/PostView.vue';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -28,6 +29,11 @@ const router = createRouter({
 
       component: () => import('../views/AddPost.vue'),
       meta: { requiresAuth: true } // This ensures that users that are not logged in, cannot reach AddPost
+    },
+    {
+      path: '/posts/:id',
+      name: 'post',
+      component: PostView
     },
   ],
 });
