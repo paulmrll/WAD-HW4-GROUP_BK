@@ -2,27 +2,46 @@
 import { ref } from 'vue'
 import { usePostsStore } from '@/stores/posts'
 
-const postsStore = usePostsStore()
+//const postsStore = usePostsStore()
 
-const isLoggedIn = ref(true)
+//const isLoggedIn = ref(true)
 
 const text = ref('');
 
-const addPost = () => {
-    if(!isLoggedIn.value) {
+const addPost = async () => {
+    /*if(!isLoggedIn.value) {
         alert('You must be logged in to add post.')
         return
-    }
+    }*/
 
     if(!text.value.trim()) {
         console.log('Cannot add an empty post.')
         return
     }
 
-    postsStore.addPost(text.value)
+    const response = await fetch('http://localhost:3000/posts', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({body: text.value, date: Date.now().toString()}),
+    })
 
-    console.log('Post added successfully!')
-    console.log('Submitting post:', text.value)
+    if(response.status === 401 || response.status === 403) {
+        return null;
+    }
+
+    if(!response.ok) {
+        //throw new Error('Request failed (${response.status})')
+        throw new Error(`Request failed (${response.status})`)
+    }
+
+
+    //postsStore.addPost(text.value)
+
+    //console.log('Post added successfully!')
+    //console.log('Submitting post:', text.value)
     text.value=''
 }
 </script>
@@ -32,17 +51,13 @@ const addPost = () => {
     <div class="container">
     <h2>Add Post</h2>
 
-        <div v-if="isLoggedIn">
+        <div>
             <ul>
                 <li>Body</li>
                 <!--<li><input :value="text" placeholder="body"/></li>-->
                 <li><input v-model="text" placeholder="body"/></li>
             </ul>
             <button type="button" @click="addPost">Add</button> 
-        </div>
-
-        <div v-else>
-            <p>Please log in to create a post.</p>
         </div>
   </div>
 

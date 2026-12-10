@@ -107,6 +107,33 @@ app.delete('/posts', authenticateToken, async (req, res) => {
   }
 });
 
+app.post('/posts', authenticateToken, async (req, res) => {
+  try {
+    const {body} = req.body
+
+    if(!body || !body.trim()) {
+      return res.status(400).json({
+        message: 'Post body cannot be empty'
+      });
+    }
+
+    const result = await pool.query(
+      'INSERT INTO posts (body) VALUES ($1) RETURNING *',
+      [body.trim()]
+    );
+
+    res.status(201).json(result.rows[0]);
+
+  } catch (error) {
+
+    console.error('Error creating post: ', error);
+
+    res.status(500).json({
+      message: 'Could not add post'
+    });
+  }
+});
+
 app.listen(port, () => {
   console.log(`Serveur démarré sur le port ${port}`);
 });
