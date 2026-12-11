@@ -97,6 +97,80 @@ app.get('/posts', authenticateToken, async (req, res) => {
   }
 });
 
+app.get('/posts/:id', authenticateToken, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: 'Invalid post ID.' });
+  }
+
+  try {
+    const result = await pool.query(
+      'SELECT id, body, date FROM posts WHERE id = $1',
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found.' });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error('Could not load post:', error);
+    return res.status(500).json({ error: 'Could not load the post.' });
+  }
+});
+
+app.put('/posts/:id', authenticateToken, async (req, res) => {
+  const id = Number(req.params.id);
+  const body = req.body?.body;
+
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: 'Invalid post ID.' });
+  }
+
+  if (typeof body !== 'string' || body.trim() === '') {
+    return res.status(400).json({ error: 'Post body cannot be empty.' });
+  }
+
+  try {
+    const result = await pool.query(
+      'UPDATE posts SET body = $1 WHERE id = $2 RETURNING id, body, date',
+      [body.trim(), id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'Post not found.' });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error('Could not update post:', error);
+    return res.status(500).json({ error: 'Could not update the post.' });
+  }
+});
+
+app.delete('/posts/:id', authenticateToken, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: 'Invalid post ID.' });
+  }
+
+  try {
+    const result = await pool.query('DELETE FROM posts WHERE id = $1', [id]);
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Post not found.' });
+    }
+
+    return res.sendStatus(204);
+  } catch (error) {
+    console.error('Could not delete post:', error);
+    return res.status(500).json({ error: 'Could not delete the post.' });
+  }
+});
+
 app.delete('/posts', authenticateToken, async (req, res) => {
   try {
     await pool.query('DELETE FROM posts');
