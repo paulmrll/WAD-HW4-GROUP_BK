@@ -33,7 +33,7 @@ const router = createRouter({
     {
       path: '/posts/:id',
       name: 'post',
-      component: PostView
+      component: PostView,
       meta: { requiresAuth: true }
     },
   ],
