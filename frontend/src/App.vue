@@ -5,7 +5,7 @@
   <header>
     <nav class="navigation">
       <RouterLink to="/">Home</RouterLink>
-      <RouterLink to="/about">About</RouterLink>
+      <RouterLink to="/about">Contacts</RouterLink>
       <RouterLink to="/addpost">Add Post</RouterLink>
       <RouterLink to="/login">Log In</RouterLink>
       <RouterLink to="/signup">Sign Up</RouterLink>
