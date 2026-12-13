@@ -7,24 +7,22 @@ const cookieParser = require('cookie-parser');
 
 const port = process.env.PORT || 3000;
 const app = express();
-const SECRET_KEY = 'ta_cle_secrete_super_securisee'; // À mettre idéalement dans .env
+const SECRET_KEY = 'ta_cle_secrete_super_securisee';
 
 app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-// Génération du token JWT
 const generateJWT = (id) => {
   return jwt.sign({ id }, SECRET_KEY, { expiresIn: '1h' });
 };
 
-// Middleware d'authentification
 const authenticateToken = (req, res, next) => {
   const token = req.cookies.jwt || req.headers['authorization']?.split(' ')[1];
-  if (!token) return res.status(401).json({ error: 'Accès refusé : non authentifié' });
+  if (!token) return res.status(401).json({ error: 'Access refused' });
 
   jwt.verify(token, SECRET_KEY, (err, decoded) => {
-    if (err) return res.status(403).json({ error: 'Token invalide ou expiré' });
+    if (err) return res.status(403).json({ error: 'The token is invalid or has expired' });
     req.userId = decoded.id;
     next();
   });
@@ -67,7 +65,7 @@ app.post('/auth/login', async(req, res) =>{
 
   const validPassword = await bcrypt.compare(password, user.rows[0].password);
     if (!validPassword) {
-      return res.status(401).json({ error: 'Mot de passe incorrect' });
+      return res.status(401).json({ error: 'Wrong password' });
     }
   const token = generateJWT(user.rows[0].id);
     res
@@ -209,5 +207,5 @@ app.post('/posts', authenticateToken, async (req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`Serveur démarré sur le port ${port}`);
+  console.log(`Server started on port : ${port}`);
 });
