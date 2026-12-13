@@ -2,7 +2,7 @@ const Pool = require('pg').Pool;
 
 const pool = new Pool({
   user: 'postgres',
-  password: "1234",
+  password: process.env.PGPASSWORD,
   database: 'hw4_db',
   host: 'localhost',
   port: 5432
